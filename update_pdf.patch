@@ -1,0 +1,42 @@
+--- src/utils/pdfExport.ts
++++ src/utils/pdfExport.ts
+@@ -231,2 +231,39 @@
+   }
+ }
++
++export async function exportMarkdownToPDF(content: string, title: string): Promise<boolean> {
++  const tempContainer = document.createElement('div');
++  tempContainer.style.position = 'absolute';
++  tempContainer.style.left = '-9999px';
++  tempContainer.style.top = '-9999px';
++  tempContainer.style.width = '800px';
++  tempContainer.style.padding = '40px';
++  tempContainer.style.backgroundColor = '#ffffff';
++  tempContainer.style.color = '#000000';
++  tempContainer.style.fontFamily = 'sans-serif';
++  tempContainer.setAttribute('data-notebook-export', 'true');
++  
++  // Use simple HTML rendering for the markdown-like content
++  const renderedHtml = content
++    .replace(/## (.*)/g, '<h2 style="margin-bottom:12px;font-size:24px;font-weight:bold;">$1</h2>')
++    .replace(/# (.*)/g, '<h1 style="margin-bottom:16px;font-size:32px;font-weight:bold;">$1</h1>')
++    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
++    .replace(/\n/g, '<br/>');
++    
++  tempContainer.innerHTML = `
++    <div style="margin-bottom: 24px; text-align: center; border-bottom: 2px solid #eee; padding-bottom: 16px;">
++      <h1 style="font-size: 28px; font-weight: bold; margin: 0;">${title}</h1>
++    </div>
++    <div style="font-size: 16px; line-height: 1.6;">${renderedHtml}</div>
++  `;
++  
++  document.body.appendChild(tempContainer);
++  
++  const success = await exportNotebookElementToPDF(tempContainer, {
++    filename: title.replace(/[^a-zA-Z0-9_-]/g, '_'),
++    theme: 'auto'
++  });
++  
++  document.body.removeChild(tempContainer);
++  return success;
++}

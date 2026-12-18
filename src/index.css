@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+@theme {
+  --color-background: #07090E;
+  --color-surface: #0B1018;
+  --color-elevated: #0E151E;
+  --color-foreground: #D7E2EE;
+  --color-secondary: #8292A6;
+  --color-muted: #536174;
+  --color-border: rgba(0, 217, 255, 0.18);
+  --color-border-active: rgba(0, 217, 255, 0.45);
+  --color-primary: #00D9FF;
+  --color-accent: #00B8D9;
+  
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --bg-primary: #07090E;
+  --bg-surface: #0B1018;
+  --bg-elevated: #0E151E;
+  --cyan-primary: #00D9FF;
+  --cyan-secondary: #00B8D9;
+  --text-primary: #D7E2EE;
+  --text-secondary: #8292A6;
+  --text-muted: #536174;
+  --border-cyan: rgba(0, 217, 255, 0.18);
+  --border-cyan-active: rgba(0, 217, 255, 0.45);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Custom Tactical Scrollbars */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #07090E;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 217, 255, 0.25);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 217, 255, 0.5);
+}
+
+/* Sci-Fi Command Center Tactical Panels */
+.panel-glass, .panel-system {
+  background: #0B1018;
+  border: 1px solid rgba(0, 217, 255, 0.18);
+  box-shadow: 0 0 15px rgba(0, 217, 255, 0.03);
+  border-radius: 6px;
+}
+
+.panel-elevated {
+  background: #0E151E;
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  border-radius: 6px;
+}
+
+.panel-active {
+  background: #0E151E;
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.08);
+  border-radius: 6px;
+}
+
+.panel-subtle {
+  background: #07090E;
+  border: 1px solid rgba(0, 217, 255, 0.12);
+  border-radius: 6px;
+}
+
+/* Technical Monospace Headings & Text */
+.text-academic-heading, .text-system-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #D7E2EE;
+}
+
+.text-academic-body, .text-system-body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  color: #8292A6;
+}
+
+.text-cyan-glow {
+  color: #00D9FF;
+  text-shadow: 0 0 8px rgba(0, 217, 255, 0.5);
+}
+
+.box-cyan-glow {
+  box-shadow: 0 0 15px rgba(0, 217, 255, 0.2);
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; } 
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Tactical Progress Container */
+.progress-container {
+  background: #0B1018;
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 4px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #00B8D9, #00D9FF);
+  box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+}
+
+/* Print and PDF Export Styles */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print, header, nav, button, [role="navigation"] {
+    display: none !important;
+  }
+}

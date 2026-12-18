@@ -1,0 +1,6 @@
+{
+  "name": "Solo Leveling Task System",
+  "description": "A gamified task tracker and routine manager with a Personal AI system.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

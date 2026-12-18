@@ -1,0 +1,134 @@
+      {isCanvasOpen && (
+        <div className="flex-1 flex flex-col bg-slate-50 overflow-hidden relative border-l border-slate-200">
+          <div className="flex justify-between items-center p-3 sm:p-4 border-b border-slate-200 bg-white/80 backdrop-blur-md flex-wrap gap-2 relative z-20">
+            <div className="flex items-center gap-2 text-slate-700 min-w-0">
+               <button 
+                 onClick={() => {
+                   setIsCanvasOpen(false);
+                   setCanvasData(prev => ({ ...prev, isOpen: false }));
+                 }} 
+                 className="p-1 hover:bg-slate-100 rounded transition-colors" 
+                 title="Close Canvas"
+               >
+                 <ChevronLeft className="w-5 h-5 text-slate-500" />
+               </button>
+               <FileText className="w-5 h-5 text-indigo-600 shrink-0" />
+               <input 
+                 value={canvasTitle}
+                 onChange={(e) => {
+                   setCanvasTitle(e.target.value);
+                   updateCanvasContent(canvasContent, e.target.value);
+                 }}
+                 placeholder="Untitled Note..."
+                 className="font-bold text-sm bg-transparent border-none focus:outline-none focus:ring-0 text-slate-900 font-display truncate max-w-[160px] sm:max-w-[220px]"
+               />
+               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 text-[9px] font-display font-semibold">
+                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                 SYNCED
+               </span>
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2 text-slate-500">
+               {/* Toggle Study Sheet Rendered View vs Edit Raw Markdown */}
+               <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                 <button
+                   onClick={() => setCanvasMode('rendered')}
+                   className={`px-2.5 py-1 rounded text-xs font-display flex items-center gap-1 transition-all ${
+                     canvasMode === 'rendered'
+                       ? 'bg-white text-indigo-600 font-semibold border border-slate-200 shadow-sm'
+                       : 'text-slate-500 hover:text-slate-700'
+                   }`}
+                   title="View as formatted illustrated study sheet"
+                 >
+                   <BookOpen className="w-3.5 h-3.5" />
+                   <span className="hidden sm:inline">Study View</span>
+                 </button>
+                 <button
+                   onClick={() => setCanvasMode('edit')}
+                   className={`px-2.5 py-1 rounded text-xs font-display flex items-center gap-1 transition-all ${
+                     canvasMode === 'edit'
+                       ? 'bg-white text-indigo-600 font-semibold border border-slate-200 shadow-sm'
+                       : 'text-slate-500 hover:text-slate-700'
+                   }`}
+                   title="Edit raw markdown/text"
+                 >
+                   <Edit3 className="w-3.5 h-3.5" />
+                   <span className="hidden sm:inline">Edit</span>
+                 </button>
+               </div>
+
+               {onNavigate && (
+                 <button 
+                   onClick={() => onNavigate('notes')}
+                   className="p-1.5 hover:bg-slate-100 text-slate-500 rounded flex items-center gap-1 text-xs font-display transition-colors"
+                   title="Open Notes Page"
+                 >
+                   <FileText className="w-3.5 h-3.5 text-indigo-500" />
+                   <span className="hidden md:inline">Notes</span>
+                 </button>
+               )}
+               <button onClick={() => {
+                 const blob = new Blob([canvasContent], { type: 'text/plain' });
+                 const url = URL.createObjectURL(blob);
+                 const a = document.createElement('a');
+                 a.href = url;
+                 a.download = `${canvasTitle}.txt`;
+                 a.click();
+                 URL.revokeObjectURL(url);
+               }} className="p-1.5 hover:bg-slate-100 rounded text-slate-500 transition-colors" title="Export txt file">
+                 <Download className="w-4 h-4" />
+               </button>
+               <button onClick={() => {
+                  setCanvasContent('');
+                  updateCanvasContent('', canvasTitle);
+                  addMessage('alert', 'Canvas cleared');
+               }} className="p-1.5 hover:bg-red-50 hover:text-red-500 rounded text-slate-500 transition-colors" title="Clear Canvas">
+                 <Trash2 className="w-4 h-4" />
+               </button>
+               <button onClick={async () => {
+                 playSound('complete');
+                 await saveCanvasToNotes(canvasTitle, canvasContent);
+                 addMessage('alert', `Saved & Synced to Notes: ${canvasTitle}`);
+               }} className="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded flex items-center gap-1 text-xs px-2.5 sm:px-3 font-display font-semibold transition-colors cursor-pointer" title="Save to Notes Archive">
+                 <Save className="w-4 h-4" /> <span className="hidden sm:inline">Save to Notes</span>
+               </button>
+            </div>
+          </div>
+          
+          <div className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto bg-transparent relative">
+            {canvasMode === 'rendered' && canvasContent ? (
+              <div className="w-full max-w-4xl mx-auto space-y-4">
+                <StudySheetRenderer content={canvasContent} />
+              </div>
+            ) : (
+              <textarea
+                value={canvasContent}
+                onChange={(e) => {
+                  setCanvasContent(e.target.value);
+                  updateCanvasContent(e.target.value, canvasTitle);
+                }}
+                placeholder="The page is blank. Ask the AI to write study notes, or type directly here to sync with your Note Archive..."
+                className="w-full h-full resize-none bg-transparent border-none focus:outline-none focus:ring-0 text-slate-800 text-base leading-relaxed font-sans placeholder-slate-400"
+              />
+            )}
+          </div>
+        </div>
+      )}
+      </div>
+
+      {!isVisible && isLiveActive && (
+        <div 
+           className="fixed bottom-24 right-4 z-[100] flex items-center gap-3 p-3 rounded-full bg-white border border-slate-200 shadow-lg cursor-pointer hover:bg-slate-50 transition-colors"
+           onClick={() => onNavigate && onNavigate('voice')}
+        >
+           <div className={`w-8 h-8 rounded-full flex justify-center items-center ${voiceState === 'Speaking' ? 'bg-indigo-100 text-indigo-600 animate-pulse' : 'bg-emerald-100 text-emerald-600 animate-pulse'}`}>
+             <Mic className="w-4 h-4" />
+           </div>
+           <div className="pr-2">
+             <div className="text-xs font-display tracking-widest uppercase font-bold text-slate-900">System AI</div>
+             <div className="text-[10px] text-indigo-600">{voiceState}</div>
+           </div>
+        </div>
+      )}
+    </>
+  );
+}

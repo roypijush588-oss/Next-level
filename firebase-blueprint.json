@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 100 },
+        "rank": { "type": "string", "maxLength": 50 },
+        "level": { "type": "number" },
+        "exp": { "type": "number" },
+        "expNext": { "type": "number" },
+        "gold": { "type": "number" },
+        "systemPoints": { "type": "number" },
+        "statPoints": { "type": "number" },
+        "totalMissions": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "achievements": { "type": "array", "maxLength": 100 },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "strength": { "type": "number" },
+            "agility": { "type": "number" },
+            "intelligence": { "type": "number" },
+            "endurance": { "type": "number" },
+            "focus": { "type": "number" },
+            "discipline": { "type": "number" }
+          }
+        }
+      }
+    },
+    "Mission": {
+      "title": "Mission",
+      "description": "A generated or manual mission.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "difficulty": { "type": "string", "maxLength": 50 },
+        "duration": { "type": "string", "maxLength": 50 },
+        "durationMinutes": { "type": "number" },
+        "timeSpent": { "type": "number" },
+        "expReward": { "type": "number" },
+        "goldReward": { "type": "number" },
+        "progress": { "type": "number" },
+        "status": { "type": "string", "maxLength": 50 },
+        "icon": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 50 },
+        "aiTips": { "type": "string", "maxLength": 5000 },
+        "source_block": { "type": "string", "maxLength": 100 },
+        "source_time": { "type": "string", "maxLength": 100 },
+        "source_day": { "type": "string", "maxLength": 100 },
+        "source_type": { "type": "string", "maxLength": 100 },
+        "source_page": { "type": "string", "maxLength": 100 },
+        "startTime": { "type": "string", "maxLength": 100 },
+        "endTime": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "maxLength": 50 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Saved system or user memory.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 10000 },
+        "type": { "type": "string", "maxLength": 50 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "Note": {
+      "title": "Note",
+      "description": "User notes and diagrams.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 100000 },
+        "date": { "type": "string", "maxLength": 50 },
+        "diagram": { "type": "string", "maxLength": 50000 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "Routine": {
+      "title": "Routine",
+      "description": "User routine data.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSize": { "type": "string", "maxLength": 100 },
+        "fileType": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 5000 },
+        "timeline": { "type": "array", "maxLength": 500 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notifications and daily news.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 100 },
+        "read": { "type": "boolean" },
+        "type": { "type": "string", "maxLength": 50 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "User and AI chat messages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "sender": { "type": "string", "maxLength": 50 },
+        "text": { "type": "string", "maxLength": 100000 },
+        "file": { "type": "object" },
+        "imageUrl": { "type": "string" },
+        "imageMeta": { "type": "object" },
+        "diagram": { "type": "object" },
+        "flashcards": { "type": "object" },
+        "stepByStep": { "type": "object" },
+        "cheatsheet": { "type": "object" },
+        "focusTimer": { "type": "object" },
+        "actions": { "type": "array" },
+        "sources": { "type": "array" },
+        "searchQueries": { "type": "array" },
+        "date": { "type": "string", "maxLength": 100 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "User's individual chat conversations and restoration state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "preview": { "type": "string", "maxLength": 2000 },
+        "subject": { "type": "string", "maxLength": 50 },
+        "date": { "type": "string", "maxLength": 100 },
+        "timestamp": { "type": "number" },
+        "isPinned": { "type": "boolean" },
+        "folder": { "type": "string", "maxLength": 100 },
+        "isBookmarked": { "type": "boolean" },
+        "messages": { "type": "array", "maxLength": 1000 },
+        "userId": { "type": "string", "maxLength": 128 }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile data."
+    },
+    "users/{userId}/chatSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User's chat sessions."
+    },
+    "users/{userId}/chatMessages/{chatMessageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User's chat history."
+    },
+    "users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User's notifications."
+    },
+    "users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/Mission" },
+      "description": "User's missions."
+    },
+    "users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "User's memories."
+    },
+    "users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "User's saved notes."
+    },
+    "users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/Routine" },
+      "description": "User's routines."
+    }
+  }
+}

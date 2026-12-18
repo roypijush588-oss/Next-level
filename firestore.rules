@@ -1,0 +1,171 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() { 
+      return request.auth != null; 
+    }
+    
+    function isOwner(userId) { 
+      return isSignedIn() && request.auth.uid == userId; 
+    }
+    
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.]+$'); 
+    }
+    
+    function incoming() { 
+      return request.resource.data; 
+    }
+    
+    function existing() { 
+      return resource.data; 
+    }
+
+    function isValidUser(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128;
+    }
+
+    function isValidMission(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128 &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 300));
+    }
+
+    function isValidMemory(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128 &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 300));
+    }
+
+    function isValidRoutine(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128;
+    }
+
+    function isValidNote(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128 &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 300));
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId == request.auth.uid &&
+             data.userId is string && data.userId.size() <= 128 &&
+             (!('text' in data) || (data.text is string && data.text.size() <= 100000));
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) &&
+                    (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'userId', 'name', 'title', 'rank', 'level', 'exp', 'expNext', 
+                      'gold', 'systemPoints', 'statPoints', 'totalMissions', 'currentStreak', 
+                      'longestStreak', 'achievements', 'stats', 'userData', 'isOnboarding', 
+                      'routineMemory', 'routines', 'lastRoutineLoadDate', 'trustScore', 
+                      'interests', 'lastNewsFetch', 'folders', 'activeSessionId', 'updatedAt', 'createdAt'
+                    ]);
+      allow delete: if isOwner(userId);
+
+      match /chatSessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) && incoming().userId == userId;
+        allow update: if isOwner(userId) && isValidId(sessionId) && incoming().userId == userId &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'title', 'preview', 'subject', 'date', 
+                        'timestamp', 'isPinned', 'folder', 'isBookmarked', 'messages', 
+                        'updatedAt', 'createdAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /chatMessages/{chatMessageId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatMessageId) && isValidChatMessage(incoming());
+        allow update: if isOwner(userId) && isValidId(chatMessageId) && isValidChatMessage(incoming()) &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'sender', 'text', 'file', 'diagram', 'diagramData',
+                        'flashcards', 'stepByStep', 'cheatsheet', 'focusTimer', 
+                        'actions', 'sources', 'searchQueries', 'date', 'updatedAt', 'createdAt',
+                        'imageUrl', 'imageMeta', 'isLiveStream'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notificationId) && incoming().userId == userId;
+        allow update: if isOwner(userId) && isValidId(notificationId) && incoming().userId == userId &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'title', 'content', 'url', 'date', 'read', 'type', 'updatedAt', 'createdAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /missions/{missionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(missionId) && isValidMission(incoming());
+        allow update: if isOwner(userId) && isValidId(missionId) && isValidMission(incoming()) &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'title', 'description', 'category', 'difficulty', 
+                        'priority', 'duration', 'durationMinutes', 'timeSpent', 'exp', 
+                        'expReward', 'gold', 'goldReward', 'penalty', 'progress', 'status', 
+                        'icon', 'date', 'aiTips', 'source_block', 'source_time', 'source_day', 
+                        'source_type', 'source_page', 'sourceConstraint', 'sourceGoal', 
+                        'startTime', 'endTime', 'deadline', 'dayOfWeek', 'steps', 'createdAt', 
+                        'statReward', 'type', 'updatedAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /memories/{memoryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(memoryId) && isValidMemory(incoming());
+        allow update: if isOwner(userId) && isValidId(memoryId) && isValidMemory(incoming()) &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'title', 'date', 'description', 'type', 
+                        'timestamp', 'updatedAt', 'createdAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /routines/{routineId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(routineId) && isValidRoutine(incoming());
+        allow update: if isOwner(userId) && isValidId(routineId) && isValidRoutine(incoming()) &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'fileName', 'fileSize', 'fileType', 
+                        'summary', 'timeline', 'updatedAt', 'createdAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /notes/{noteId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId) && isValidNote(incoming());
+        allow update: if isOwner(userId) && isValidId(noteId) && isValidNote(incoming()) &&
+                      (!('userId' in existing()) || incoming().userId == existing().userId) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly([
+                        'id', 'userId', 'title', 'content', 'date', 'diagram', 'source',
+                        'updatedAt', 'createdAt'
+                      ]);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
